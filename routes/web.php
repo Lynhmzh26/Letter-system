@@ -21,6 +21,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::post('/letters/{letter}/decide',   [AdminController::class, 'letterDecide'])->name('letters.decide');
     Route::post('/letters/{letter}/progress', [AdminController::class, 'letterUpdateProgress'])->name('letters.progress');
     Route::get('/letters/{letter}/download',  [AdminController::class, 'downloadPdf'])->name('letters.download');
+    Route::delete('/letters/{letter}',        [AdminController::class, 'letterDestroy'])->name('letters.destroy');
 
     Route::get('/users',                [AdminController::class, 'userIndex'])->name('users.index');
     Route::post('/users/{user}/toggle', [AdminController::class, 'userToggleActive'])->name('users.toggle');
@@ -35,6 +36,8 @@ Route::prefix('secretary')->name('secretary.')->middleware(['auth', 'role:secret
     Route::post('/letters',                  [SecretaryController::class, 'store'])->name('letters.store');
     Route::get('/letters/{letter}',          [SecretaryController::class, 'show'])->name('letters.show');
     Route::get('/letters/{letter}/download', [SecretaryController::class, 'downloadPdf'])->name('letters.download');
+
+    Route::delete('/letters/{letter}',        [SecretaryController::class, 'destroy'])->name('letters.destroy');
 
     Route::get('/notifications',           [SecretaryController::class, 'notifications'])->name('notifications');
     Route::get('/notifications/{id}/read', [SecretaryController::class, 'markNotificationRead'])->name('notifications.read');

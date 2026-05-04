@@ -7,6 +7,15 @@
         <a href="{{ route('secretary.dashboard') }}" class="btn btn-sm">← Back</a>
         <span style="font-size:13px;color:#888780;font-family:monospace">{{ $letter->reference_number }}</span>
         <span class="badge b-{{ $letter->status }}">{{ $letter->status_label }}</span>
+        {{-- Only pending letters can be deleted by the secretary --}}
+        @if($letter->status === 'pending')
+        <form method="POST" action="{{ route('secretary.letters.destroy', $letter) }}" style="margin-left:auto;"
+              onsubmit="return confirm('Delete {{ addslashes($letter->reference_number) }}?\n\nThe PDF file will also be deleted. This cannot be undone.')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-sm btn-danger">🗑 Delete Letter</button>
+        </form>
+        @endif
     </div>
 
     {{-- Letter info --}}
@@ -69,14 +78,20 @@
     <div class="card">
         <div class="card-title">Progress Timeline</div>
         <div class="timeline">
-            @foreach($letter->progressUpdates->reverse() as $update)
+            {{-- Latest updates first (newest at top) --}}
+            @foreach($letter->progressUpdates as $update)
             <div class="tl-item">
                 <div class="tl-track">
                     <div class="tl-dot dot-{{ $update->status_changed_to }}"></div>
-                    @if(!$loop->last)<div class="tl-line"></div>@endif
+                    <div class="tl-line"></div>
                 </div>
                 <div class="tl-body">
-                    <div class="tl-heading">{{ $update->status_label }}</div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                        <div class="tl-heading">{{ $update->status_label }}</div>
+                        @if($loop->first)
+                            <span class="badge b-{{ $update->status_changed_to }}" style="font-size:10px;padding:1px 6px;">Latest</span>
+                        @endif
+                    </div>
                     @if($update->note)
                     <div class="tl-note">{{ $update->note }}</div>
                     @endif
@@ -85,7 +100,7 @@
             </div>
             @endforeach
 
-            {{-- Submission entry --}}
+            {{-- Submitted entry always at the bottom --}}
             <div class="tl-item">
                 <div class="tl-track">
                     <div class="tl-dot dot-pending"></div>

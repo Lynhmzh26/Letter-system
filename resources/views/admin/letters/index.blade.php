@@ -43,7 +43,7 @@
                 <th style="width:90px">Priority</th>
                 <th style="width:115px">Status</th>
                 <th style="width:90px">Submitted</th>
-                <th style="width:70px">Action</th>
+                <th style="width:120px">Action</th>
             </tr>
         </thead>
         <tbody>
@@ -56,7 +56,15 @@
                 <td><span class="badge b-{{ $letter->priority == 1 ? 'high' : ($letter->priority == 3 ? 'low' : 'normal') }}">{{ $letter->priority_label }}</span></td>
                 <td><span class="badge b-{{ $letter->status }}">{{ $letter->status_label }}</span></td>
                 <td style="font-size:12px;color:#888780">{{ $letter->submitted_at->format('d M Y') }}</td>
-                <td><a href="{{ route('admin.letters.show', $letter) }}" class="btn btn-xs">View</a></td>
+                <td onclick="event.stopPropagation()" style="display:flex;gap:6px;align-items:center;">
+                    <a href="{{ route('admin.letters.show', $letter) }}" class="btn btn-xs">View</a>
+                    <form method="POST" action="{{ route('admin.letters.destroy', $letter) }}"
+                          onsubmit="return confirm('Permanently delete {{ addslashes($letter->reference_number) }}? This cannot be undone.')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+                    </form>
+                </td>
             </tr>
             @empty
             <tr><td colspan="8" class="empty-state">No letters found.</td></tr>

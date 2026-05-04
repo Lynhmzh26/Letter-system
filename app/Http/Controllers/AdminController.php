@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\LetterStatusUpdated;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -150,6 +151,23 @@ class AdminController extends Controller
         if ($notify) {
             $letter->submittedBy->notify(new LetterStatusUpdated($letter, $newStatus, $note));
         }
+    }
+
+    // ── Delete Letter (admin can delete any letter) ───────────────────────────
+
+    public function letterDestroy(LetterSubmission $letter)
+    {
+        // Delete the PDF file from storage
+        $disk = $letter->storage_disk ?? config('filesystems.default');
+        if (Storage::disk($disk)->exists($letter->pdf_path)) {
+            Storage::disk($disk)->delete($letter->pdf_path);
+        }
+
+        // Force delete removes it permanently (bypasses soft delete)
+        $letter->forceDelete();
+
+        return redirect()->route('admin.letters.index')
+            ->with('success', 'Letter ' . $letter->reference_number . ' has been permanently deleted.');
     }
 
     // ── Manage Users ───────────────────────────────────────────────────────

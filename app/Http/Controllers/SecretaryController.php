@@ -74,13 +74,42 @@ class SecretaryController extends Controller
 
     public function show(LetterSubmission $letter)
     {
-        // Ensure secretary can only see their own letters
+        // If this letter belongs to someone else, show a friendly message
         if ($letter->submitted_by !== Auth::id()) {
-            abort(403);
+            return redirect()->route('secretary.dashboard')
+                ->with('error', 'You can only view your own letters. Make sure you are logged in with the correct secretary account.');
         }
 
         $letter->load(['progressUpdates.updatedBy', 'reviewedBy']);
         return view('secretary.track', compact('letter'));
+    }
+
+    // ── Delete Letter (secretary can only delete their own pending letters) ─────
+
+    public function destroy(LetterSubmission $letter)
+    {
+        if ($letter->submitted_by !== Auth::id()) {
+            return redirect()->route('secretary.dashboard')
+                ->with('error', 'You can only delete your own letters.');
+        }
+
+        // Only allow deletion of pending letters
+        if ($letter->status !== 'pending') {
+            return redirect()->route('secretary.dashboard')
+                ->with('error', 'You can only delete letters that are still pending. Once a letter is under review or decided, contact the admin.');
+        }
+
+        // Delete the PDF file from storage
+        $disk = $letter->storage_disk ?? config('filesystems.default');
+        if (Storage::disk($disk)->exists($letter->pdf_path)) {
+            Storage::disk($disk)->delete($letter->pdf_path);
+        }
+
+        $ref = $letter->reference_number;
+        $letter->forceDelete();
+
+        return redirect()->route('secretary.dashboard')
+            ->with('success', 'Letter ' . $ref . ' has been deleted successfully.');
     }
 
     // ── Notifications ──────────────────────────────────────────────────────

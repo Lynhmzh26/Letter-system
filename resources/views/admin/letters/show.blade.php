@@ -10,6 +10,13 @@
         {{ $letter->priority_label }} priority
     </span>
     <span class="badge b-{{ $letter->status }}">{{ $letter->status_label }}</span>
+    {{-- Delete button pushed to the right --}}
+    <form method="POST" action="{{ route('admin.letters.destroy', $letter) }}" style="margin-left:auto;"
+          onsubmit="return confirm('Permanently delete {{ addslashes($letter->reference_number) }}?\n\nThis will delete the letter, all progress history, and the PDF file. This cannot be undone.')">
+        @csrf
+        @method('DELETE')
+        <button type="submit" class="btn btn-sm btn-danger">🗑 Delete Letter</button>
+    </form>
 </div>
 
 <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start;">
@@ -63,14 +70,20 @@
     <div class="card">
         <div class="card-title">Progress Timeline</div>
         <div class="timeline">
-            @foreach($letter->progressUpdates->reverse() as $i => $update)
+            {{-- Latest updates first (newest at top) --}}
+            @foreach($letter->progressUpdates as $update)
             <div class="tl-item">
                 <div class="tl-track">
                     <div class="tl-dot dot-{{ $update->status_changed_to }}"></div>
-                    @if(!$loop->last)<div class="tl-line"></div>@endif
+                    <div class="tl-line"></div>
                 </div>
                 <div class="tl-body">
-                    <div class="tl-heading">{{ $update->status_label }}</div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                        <div class="tl-heading">{{ $update->status_label }}</div>
+                        @if($loop->first)
+                            <span class="badge b-{{ $update->status_changed_to }}" style="font-size:10px;padding:1px 6px;">Latest</span>
+                        @endif
+                    </div>
                     @if($update->note)
                     <div class="tl-note">{{ $update->note }}</div>
                     @endif
@@ -82,7 +95,7 @@
             </div>
             @endforeach
 
-            {{-- Initial submission entry --}}
+            {{-- Submitted entry always at the bottom --}}
             <div class="tl-item">
                 <div class="tl-track">
                     <div class="tl-dot dot-pending"></div>

@@ -36,7 +36,7 @@
                 <th style="width:90px">Priority</th>
                 <th style="width:110px">Status</th>
                 <th style="width:100px">Submitted</th>
-                <th style="width:70px">Action</th>
+                <th style="width:120px">Action</th>
             </tr>
         </thead>
         <tbody>
@@ -48,7 +48,17 @@
                 <td><span class="badge b-{{ $letter->priority == 1 ? 'high' : ($letter->priority == 3 ? 'low' : 'normal') }}">{{ $letter->priority_label }}</span></td>
                 <td><span class="badge b-{{ $letter->status }}">{{ $letter->status_label }}</span></td>
                 <td style="font-size:12px;color:#888780">{{ $letter->submitted_at->format('d M Y') }}</td>
-                <td><a href="{{ route('secretary.letters.show', $letter) }}" class="btn btn-xs">Track</a></td>
+                <td onclick="event.stopPropagation()" style="display:flex;gap:6px;align-items:center;">
+                    <a href="{{ route('secretary.letters.show', $letter) }}" class="btn btn-xs">Track</a>
+                    @if($letter->status === 'pending')
+                    <form method="POST" action="{{ route('secretary.letters.destroy', $letter) }}"
+                          onsubmit="return confirm('Delete {{ addslashes($letter->reference_number) }}? The PDF will also be deleted. This cannot be undone.')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+                    </form>
+                    @endif
+                </td>
             </tr>
             @empty
             <tr>
